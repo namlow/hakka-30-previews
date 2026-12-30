@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1st Hakka Pop Music Awards - 30 Songs V2 (Previews + Shortlist)</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 20px;
+      background: #f5f7fa;
+      color: #222;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 0.88rem;
+      color: #57606a;
+      margin-bottom: 14px;
+    }
+    .player-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #fff;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .now-playing {
+      font-weight: 600;
+      min-width: 220px;
+      flex: 1;
+    }
+    .tally {
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2f6;
+      color: #111;
+    }
+    .tally.target-met {
+      background: #dafbe1;
+      color: #116329;
+    }
+    .tally.over-target {
+      background: #fff8c5;
+      color: #7d4e00;
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn {
+      border: 1px solid #d0d7de;
+      background: #f6f8fa;
+      color: #1f2328;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #eaeef2;
+    }
+    audio {
+      width: 100%;
+      max-width: 520px;
+    }
+    .row-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #444;
+      margin: 14px 0 6px;
+    }
+    .grid-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .song-card {
+      background: #fff;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+    .song-card:hover {
+      border-color: #0969da;
+      background: #f0f6ff;
+    }
+    .song-card.active {
+      border-color: #0969da;
+      background: #e6f0ff;
+    }
+    .song-card.removed {
+      opacity: 0.55;
+      background: #f6f8fa;
+      border-style: dashed;
+    }
+    .song-card.removed .song-link {
+      text-decoration: line-through;
+      color: #57606a;
+    }
+    .song-link {
+      color: #0969da;
+      text-decoration: none;
+      font-size: 0.88rem;
+      line-height: 1.35;
+      word-break: break-word;
+      cursor: pointer;
+    }
+    .song-link:hover {
+      text-decoration: underline;
+    }
+    .song-id {
+      font-weight: 700;
+      color: #111;
+      margin-right: 4px;
+    }
+    .meta-row, .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mode-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #eef2f6;
+      color: #444;
+    }
+    .mode-badge.full {
+      background: #ddf4ff;
+      color: #0969da;
+    }
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #dafbe1;
+      color: #116329;
+    }
+    .song-card.removed .status-badge {
+      background: #ffebe9;
+      color: #cf222e;
+    }
+    .toggle-btn {
+      border: 1px solid #d0d7de;
+      background: #fff;
+      color: #1f2328;
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .toggle-btn:hover {
+      border-color: #0969da;
+    }
+    .status-msg {
+      font-size: 0.82rem;
+      color: #116329;
+      align-self: center;
+    }
+    @media (max-width: 900px) {
+      .grid-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>1st Hakka Pop Music Awards — 30 Songs V2 (Preview Samples + 30 → 20 Shortlist)</h1>
+  <div class="subtitle">Default playback uses ~20s previews in <code>previews-30/</code>. Approved tracks can switch to <code>6setsof5songs-30/</code> (Full).</div>
+
+  <div class="player-bar">
+    <div class="now-playing" id="nowPlaying">Click any song below to play (20s sample)</div>
+    <div class="tally" id="tallyBadge">Kept: 30 / 20 (Removed: 0)</div>
+    <audio id="audioPlayer" controls preload="none"></audio>
+    <div class="toolbar-actions">
+      <button class="btn" id="copyKeptBtn" type="button">Copy Kept List</button>
+      <button class="btn" id="downloadJsonBtn" type="button">Download Vote JSON</button>
+      <button class="btn" id="resetVotesBtn" type="button">Reset All to Keep</button>
+      <span class="status-msg" id="statusMsg"></span>
+    </div>
+  </div>
+
+  <!-- Row 1: 611–615 -->
+  <div class="row-label">Set 1 of 6 (611–615)</div>
+  <div class="grid-row">
+    <div class="song-card" data-id="611" data-file="611阿姆介擂茶 阿秋歌.mp3"><a class="song-link" href="previews-30/611阿姆介擂茶 阿秋歌.mp3"><span class="song-id">611</span>阿姆介擂茶 阿秋歌</a></div>
+    <div class="song-card" data-id="612" data-file="612阿婆留下一首歌 (菊子).mp3"><a class="song-link" href="previews-30/612阿婆留下一首歌 (菊子).mp3"><span class="song-id">612</span>阿婆留下一首歌 (菊子)</a></div>
+    <div class="song-card" data-id="613" data-file="613《土楼情》(客家仙子).mp3"><a class="song-link" href="previews-30/613《土楼情》(客家仙子).mp3"><span class="song-id">613</span>《土楼情》(客家仙子)</a></div>
+    <div class="song-card" data-id="614" data-file="614《梅城个新马泰》演唱：刘谦隆（客家小伙）.mp3"><a class="song-link" href="previews-30/614《梅城个新马泰》演唱：刘谦隆（客家小伙）.mp3"><span class="song-id">614</span>《梅城个新马泰》演唱：刘谦隆（客家小伙）</a></div>
+    <div class="song-card" data-id="615" data-file="615客家人一条心—张少林.mp3"><a class="song-link" href="previews-30/615客家人一条心—张少林.mp3"><span class="song-id">615</span>客家人一条心—张少林</a></div>
+  </div>
+
+  <!-- Row 2: 621–625 -->
+  <div class="row-label">Set 2 of 6 (621–625)</div>
+  <div class="grid-row">
+    <div class="song-card" data-id="621" data-file="621马来西亚 余畑龙《海边看飞机》.mp3"><a class="song-link" href="previews-30/621马来西亚 余畑龙《海边看飞机》.mp3"><span class="song-id">621</span>马来西亚 余畑龙《海边看飞机》</a></div>
+    <div class="song-card" data-id="622" data-file="622月光光-照茶阳 庄文.mp3"><a class="song-link" href="previews-30/622月光光-照茶阳 庄文.mp3"><span class="song-id">622</span>月光光-照茶阳 庄文</a></div>
+    <div class="song-card" data-id="623" data-file="623阿妹涯爱你 曾辉彬.mp3"><a class="song-link" href="previews-30/623阿妹涯爱你 曾辉彬.mp3"><span class="song-id">623</span>阿妹涯爱你 曾辉彬</a></div>
+    <div class="song-card" data-id="624" data-file="624新过番歌 钟雯.mp3"><a class="song-link" href="previews-30/624新过番歌 钟雯.mp3"><span class="song-id">624</span>新过番歌 钟雯</a></div>
+    <div class="song-card" data-id="625" data-file="625撮把戏 (作词：黄平波 作曲：啊丁 演唱：刘谦隆).mp3"><a class="song-link" href="previews-30/625撮把戏 (作词：黄平波 作曲：啊丁 演唱：刘谦隆).mp3"><span class="song-id">625</span>撮把戏 (作词：黄平波 作曲：啊丁 演唱：刘谦隆)</a></div>
+  </div>
+
+  <!-- Row 3: 631–635 -->
+  <div class="row-label">Set 3 of 6 (631–635)</div>
+  <div class="grid-row">
+    <div class="song-card" data-id="631" data-file="631河壩 (台湾 林姿君).mp3"><a class="song-link" href="previews-30/631河壩 (台湾 林姿君).mp3"><span class="song-id">631</span>河壩 (台湾 林姿君)</a></div>
+    <div class="song-card" data-id="632" data-file="632徐泰作品《梅江水》.mp3"><a class="song-link" href="previews-30/632徐泰作品《梅江水》.mp3"><span class="song-id">632</span>徐泰作品《梅江水》</a></div>
+    <div class="song-card" data-id="633" data-file="633禾埕——台湾硬颈乐团.mp3"><a class="song-link" href="previews-30/633禾埕——台湾硬颈乐团.mp3"><span class="song-id">633</span>禾埕——台湾硬颈乐团</a></div>
+    <div class="song-card" data-id="634" data-file="634丘伟玲《唱山歌》.mp3"><a class="song-link" href="previews-30/634丘伟玲《唱山歌》.mp3"><span class="song-id">634</span>丘伟玲《唱山歌》</a></div>
+    <div class="song-card" data-id="635" data-file="635肖佩茹 《金缕衣》.mp3"><a class="song-link" href="previews-30/635肖佩茹 《金缕衣》.mp3"><span class="song-id">635</span>肖佩茹 《金缕衣》</a></div>
+  </div>
+
+  <!-- Row 4: 641–645 -->
+  <div class="row-label">Set 4 of 6 (641–645)</div>
+  <div class="grid-row">
+    <div class="song-card" data-id="641" data-file="641流浪 (台湾 陈正航).mp3"><a class="song-link" href="previews-30/641流浪 (台湾 陈正航).mp3"><span class="song-id">641</span>流浪 (台湾 陈正航)</a></div>
+    <div class="song-card" data-id="642" data-file="642晴天 (刘莉汕).mp3"><a class="song-link" href="previews-30/642晴天 (刘莉汕).mp3"><span class="song-id">642</span>晴天 (刘莉汕)</a></div>
+    <div class="song-card" data-id="643" data-file="643我惊鬼 三方.mp3"><a class="song-link" href="previews-30/643我惊鬼 三方.mp3"><span class="song-id">643</span>我惊鬼 三方</a></div>
+    <div class="song-card" data-id="644" data-file="644回家的路 梁露丹、黄志颖.mp3"><a class="song-link" href="previews-30/644回家的路 梁露丹、黄志颖.mp3"><span class="song-id">644</span>回家的路 梁露丹、黄志颖</a></div>
+    <div class="song-card" data-id="645" data-file="645客家小伙演唱：《冇相干》.mp3"><a class="song-link" href="previews-30/645客家小伙演唱：《冇相干》.mp3"><span class="song-id">645</span>客家小伙演唱：《冇相干》</a></div>
+  </div>
+
+  <!-- Row 5: 651–655 -->
+  <div class="row-label">Set 5 of 6 (651–655)</div>
+  <div class="grid-row">
+    <div class="song-card" data-id="651" data-file="651马来西亚 余畑龙的《大炮王》.mp3"><a class="song-link" href="previews-30/651马来西亚 余畑龙的《大炮王》.mp3"><span class="song-id">651</span>马来西亚 余畑龙的《大炮王》</a></div>
+    <div class="song-card" data-id="652" data-file="652客家人系有料 (华D).mp3"><a class="song-link" href="previews-30/652客家人系有料 (华D).mp3"><span class="song-id">652</span>客家人系有料 (华D)</a></div>
+    <div class="song-card" data-id="653" data-file="653掌中印 (台湾 萧盈昕).mp3"><a class="song-link" href="previews-30/653掌中印 (台湾 萧盈昕).mp3"><span class="song-id">653</span>掌中印 (台湾 萧盈昕)</a></div>
+    <div class="song-card" data-id="654" data-file="654沥翻歌 李子.mp3"><a class="song-link" href="previews-30/654沥翻歌 李子.mp3"><span class="song-id">654</span>沥翻歌 李子</a></div>
+    <div class="song-card" data-id="655" data-file="655Q妹里事件 李志星(兴宁客家摇滚说唱).mp3"><a class="song-link" href="previews-30/655Q妹里事件 李志星(兴宁客家摇滚说唱).mp3"><span class="song-id">655</span>Q妹里事件 李志星(兴宁客家摇滚说唱)</a></div>
+  </div>
+
+  <!-- Row 6: 661–665 -->
+  <div class="row-label">Set 6 of 6 (661–665)</div>
+  <div class="grid-row">
+    <div class="song-card" data-id="661" data-file="661摇滚吧！山歌 曾辉彬（音乐份子）.mp3"><a class="song-link" href="previews-30/661摇滚吧！山歌 曾辉彬（音乐份子）.mp3"><span class="song-id">661</span>摇滚吧！山歌 曾辉彬（音乐份子）</a></div>
+    <div class="song-card" data-id="662" data-file="662出发 (台湾 游兆棋).mp3"><a class="song-link" href="previews-30/662出发 (台湾 游兆棋).mp3"><span class="song-id">662</span>出发 (台湾 游兆棋)</a></div>
+    <div class="song-card" data-id="663" data-file="663送郎 曾冰华、赖春晓、丘蕾(蕉妹儿).mp3"><a class="song-link" href="previews-30/663送郎 曾冰华、赖春晓、丘蕾(蕉妹儿).mp3"><span class="song-id">663</span>送郎 曾冰华、赖春晓、丘蕾(蕉妹儿)</a></div>
+    <div class="song-card" data-id="664" data-file="664土楼的春天 (饶荣发).mp3"><a class="song-link" href="previews-30/664土楼的春天 (饶荣发).mp3"><span class="song-id">664</span>土楼的春天 (饶荣发)</a></div>
+    <div class="song-card" data-id="665" data-file="665扬尾仔——台湾徐千舜.mp3"><a class="song-link" href="previews-30/665扬尾仔——台湾徐千舜.mp3"><span class="song-id">665</span>扬尾仔——台湾徐千舜</a></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hakka_songs30_v2_state_v1";
+    const TARGET_KEPT = 20;
+    const PREVIEW_DIR = "previews-30/";
+    const FULL_DIR = "6setsof5songs-30/";
+
+    const audioPlayer = document.getElementById("audioPlayer");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const tallyBadge = document.getElementById("tallyBadge");
+    const statusMsg = document.getElementById("statusMsg");
+    const cards = Array.from(document.querySelectorAll(".song-card"));
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          removed: new Set(Array.isArray(parsed.removed) ? parsed.removed : []),
+          fullApproved: new Set(Array.isArray(parsed.fullApproved) ? parsed.fullApproved : [])
+        };
+      } catch {
+        return { removed: new Set(), fullApproved: new Set() };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          removed: Array.from(state.removed),
+          fullApproved: Array.from(state.fullApproved)
+        }));
+      } catch {}
+    }
+
+    function flashStatus(text) {
+      statusMsg.textContent = text;
+      clearTimeout(flashStatus._t);
+      flashStatus._t = setTimeout(() => { statusMsg.textContent = ""; }, 2500);
+    }
+
+    function getSourcePath(card) {
+      const id = card.dataset.id;
+      const file = card.dataset.file;
+      const dir = state.fullApproved.has(id) ? FULL_DIR : PREVIEW_DIR;
+      return dir + file;
+    }
+
+    function updateTally() {
+      const removedCount = state.removed.size;
+      const keptCount = cards.length - removedCount;
+      tallyBadge.textContent = `Kept: ${keptCount} / ${TARGET_KEPT} (Removed: ${removedCount})`;
+      tallyBadge.classList.remove("target-met", "over-target");
+      if (keptCount === TARGET_KEPT) tallyBadge.classList.add("target-met");
+      else if (keptCount > TARGET_KEPT) tallyBadge.classList.add("over-target");
+    }
+
+    function applyCardState(card) {
+      const id = card.dataset.id;
+      const isRemoved = state.removed.has(id);
+      const isFull = state.fullApproved.has(id);
+
+      const link = card.querySelector(".song-link");
+      const modeBadge = card.querySelector(".mode-badge");
+      const modeBtn = card.querySelector(".mode-btn");
+      const statusBadge = card.querySelector(".status-badge");
+      const toggleBtn = card.querySelector(".toggle-btn");
+
+      link.setAttribute("href", getSourcePath(card));
+      card.classList.toggle("removed", isRemoved);
+
+      modeBadge.textContent = isFull ? "Full" : "20s Sample";
+      modeBadge.classList.toggle("full", isFull);
+      modeBtn.textContent = isFull ? "Use Sample" : "Use Full";
+
+      statusBadge.textContent = isRemoved ? "Removed" : "Keep";
+      toggleBtn.textContent = isRemoved ? "Restore to Keep" : "Remove";
+    }
+
+    cards.forEach((card) => {
+      const id = card.dataset.id;
+      const link = card.querySelector(".song-link");
+
+      const metaRow = document.createElement("div");
+      metaRow.className = "meta-row";
+      const modeBadge = document.createElement("span");
+      modeBadge.className = "mode-badge";
+      const modeBtn = document.createElement("button");
+      modeBtn.type = "button";
+      modeBtn.className = "toggle-btn mode-btn";
+      modeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.fullApproved.has(id)) state.fullApproved.delete(id);
+        else state.fullApproved.add(id);
+        saveState();
+        applyCardState(card);
+      });
+      metaRow.append(modeBadge, modeBtn);
+
+      const footer = document.createElement("div");
+      footer.className = "card-footer";
+      const statusBadge = document.createElement("span");
+      statusBadge.className = "status-badge";
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "toggle-btn";
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.removed.has(id)) state.removed.delete(id);
+        else state.removed.add(id);
+        saveState();
+        applyCardState(card);
+        updateTally();
+      });
+      footer.append(statusBadge, toggleBtn);
+
+      card.append(metaRow, footer);
+      applyCardState(card);
+
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const src = getSourcePath(card);
+        const modeLabel = state.fullApproved.has(id) ? "Full" : "20s sample";
+        audioPlayer.src = encodeURI(src);
+        audioPlayer.play().catch((err) => console.error("Playback failed:", err));
+        nowPlaying.textContent = `Now playing (${modeLabel}): ${link.textContent.trim()}`;
+        cards.forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+      });
+    });
+
+    function getShortlistData() {
+      const kept = [];
+      const removed = [];
+      cards.forEach((card) => {
+        const id = card.dataset.id;
+        const file = card.dataset.file;
+        const title = card.querySelector(".song-link").textContent.replace(id, "").trim();
+        const mode = state.fullApproved.has(id) ? "full" : "preview";
+        const entry = { id, title, mode, file };
+        if (state.removed.has(id)) removed.push(entry);
+        else kept.push(entry);
+      });
+      return { target: TARGET_KEPT, keptCount: kept.length, kept, removed };
+    }
+
+    document.getElementById("copyKeptBtn").addEventListener("click", async () => {
+      const { kept, keptCount } = getShortlistData();
+      const lines = kept.map((s, i) => `${i + 1}. [${s.id}] ${s.title} (${s.mode})`);
+      const text = `Kept (${keptCount}/${TARGET_KEPT}):\n` + lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        flashStatus(`Copied ${keptCount} kept songs.`);
+      } catch {
+        flashStatus("Clipboard blocked; use Download Vote JSON.");
+      }
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const payload = { exportedAt: new Date().toISOString(), ...getShortlistData() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hakka-30-to-20-v2-shortlist.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      flashStatus("Downloaded hakka-30-to-20-v2-shortlist.json");
+    });
+
+    document.getElementById("resetVotesBtn").addEventListener("click", () => {
+      state.removed = new Set();
+      saveState();
+      cards.forEach(applyCardState);
+      updateTally();
+      flashStatus("All 30 songs reset to Keep (preview modes kept).");
+    });
+
+    updateTally();
+  </script>
+</body>
+</html>

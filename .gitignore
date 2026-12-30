@@ -1,0 +1,6 @@
+*
+!index.html
+!songs30-v2.html
+!previews-30/
+!previews-30/*.mp3
+!.gitignore
